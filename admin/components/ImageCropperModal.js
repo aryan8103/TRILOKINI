@@ -27,16 +27,16 @@ export default function ImageCropperModal({ imageSrc, onCropDone, onCropCancel, 
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4">
-      <div className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl" style={{ maxHeight: "90vh", background: "var(--card-bg)", border: "1px solid var(--border-color)" }}>
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "1px solid var(--border-color)" }}>
-          <h3 className="text-lg font-semibold text-white">Crop image</h3>
-          <button onClick={onCropCancel} className="rounded-full p-1" style={{ color: "var(--text-muted)" }} disabled={isProcessing}>
+    <div className="admin-cropper-backdrop">
+      <div className="admin-cropper-panel">
+        <div className="admin-cropper-header">
+          <h3>Crop image</h3>
+          <button onClick={onCropCancel} className="admin-modal-close" aria-label="Close image cropper" disabled={isProcessing}>
             <X size={20} />
           </button>
         </div>
 
-        <div className="relative w-full bg-black" style={{ height: "50vh", minHeight: "360px" }}>
+        <div className="admin-cropper-canvas relative w-full bg-black">
           <Cropper
             image={imageSrc}
             crop={crop}
@@ -51,7 +51,7 @@ export default function ImageCropperModal({ imageSrc, onCropDone, onCropCancel, 
 
         <div className="flex flex-col gap-6 p-6">
           <div className="flex items-center gap-4">
-            <ZoomOut size={20} style={{ color: "var(--text-muted)" }} />
+            <ZoomOut size={20} className="text-[var(--text-muted)]" />
             <input
               type="range"
               value={zoom}
@@ -60,10 +60,9 @@ export default function ImageCropperModal({ imageSrc, onCropDone, onCropCancel, 
               step={0.1}
               aria-label="Zoom"
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg"
-              style={{ accentColor: "var(--primary-teal)", background: "var(--border-color)" }}
+              className="admin-cropper-zoom"
             />
-            <ZoomIn size={20} style={{ color: "var(--text-muted)" }} />
+            <ZoomIn size={20} className="text-[var(--text-muted)]" />
           </div>
           <div className="flex justify-end gap-3">
             <button type="button" onClick={onCropCancel} className="admin-btn-ghost" disabled={isProcessing}>Cancel</button>

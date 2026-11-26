@@ -31,13 +31,11 @@ export default function WeddingPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this wedding item?")) {
-      try {
-        await deleteWeddingItem(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteWeddingItem(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

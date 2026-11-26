@@ -31,13 +31,11 @@ export default function DesignersPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this designer?")) {
-      try {
-        await deleteDesigner(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteDesigner(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

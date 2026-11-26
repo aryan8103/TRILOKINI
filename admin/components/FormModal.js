@@ -10,11 +10,11 @@ function AddonsEditor({ value = [], onChange }) {
   return (
     <div className="space-y-4">
       {addons.map((addon, index) => (
-        <div key={index} className="relative rounded-xl border border-[var(--border-color)] bg-[var(--card-elevated)] p-4">
+        <div key={index} className="relative rounded border border-[var(--border-color)] bg-[var(--card-elevated)] p-4">
           <button type="button" onClick={() => onChange(addons.filter((_, i) => i !== index))} className="absolute right-3 top-3 text-[var(--danger)] hover:bg-[rgba(239,68,68,0.1)] p-1.5 rounded-lg transition-colors" aria-label="Remove addon">
             <Trash2 size={16} />
           </button>
-          <div className="grid grid-cols-2 gap-4 pr-10">
+          <div className="grid grid-cols-1 gap-3 pr-9 sm:grid-cols-2 sm:gap-4">
             <div>
               <label className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium mb-1.5 block">Name</label>
               <input className="admin-input" value={addon.name || ""} onChange={(e) => {
@@ -32,7 +32,7 @@ function AddonsEditor({ value = [], onChange }) {
               }} />
             </div>
           </div>
-          <div className="mt-4 flex items-center gap-3 text-sm text-white">
+          <div className="mt-4 flex items-center gap-3 text-sm text-[var(--foreground)]">
             <ToggleSwitch checked={!!addon.hasSizes} onChange={(c) => {
               const next = [...addons];
               next[index] = { ...addon, hasSizes: c, sizes: addon.sizes || ["XS", "S", "M", "L", "XL"] };
@@ -60,7 +60,7 @@ function AddonsEditor({ value = [], onChange }) {
       <button
         type="button"
         onClick={() => onChange([...addons, { name: "", price: 0, hasSizes: false, sizes: [] }])}
-        className="w-full py-3 rounded-xl border border-dashed border-[var(--primary)] text-[var(--primary)] flex items-center justify-center gap-2 text-sm hover:bg-[rgba(124,109,250,0.05)] transition-colors font-medium"
+        className="admin-add-row-button"
       >
         <Plus size={16} /> Add addon
       </button>
@@ -77,19 +77,19 @@ function BespokeOptionsEditor({ value = [], onChange }) {
   return (
     <div className="space-y-4">
       {groups.map((group, groupIndex) => (
-        <div key={group._id || groupIndex} className="space-y-4 rounded-xl border border-[var(--border-color)] bg-[var(--card-elevated)] p-4">
-          <div className="grid grid-cols-2 gap-3">
+        <div key={group._id || groupIndex} className="space-y-4 rounded border border-[var(--border-color)] bg-[var(--card-elevated)] p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input className="admin-input" aria-label="Customization section" placeholder="Section, e.g. PRINTS" value={group.section || ""} onChange={(event) => updateGroup(groupIndex, { section: event.target.value })} />
             <input className="admin-input" aria-label="Customization title" placeholder="Choice title" value={group.title || ""} onChange={(event) => updateGroup(groupIndex, { title: event.target.value })} />
             <input className="admin-input" aria-label="Customization price" type="number" min="0" placeholder="Additional price" value={group.price ?? 0} onChange={(event) => updateGroup(groupIndex, { price: Number(event.target.value) })} />
-            <label className="flex items-center gap-2 text-sm text-white">
+            <label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
               <input type="checkbox" checked={group.allowAsIs !== false} onChange={(event) => updateGroup(groupIndex, { allowAsIs: event.target.checked })} />
               Allow “as is”
             </label>
           </div>
           <div className="space-y-3">
             {group.choices?.map((choice, choiceIndex) => (
-              <div key={choice._id || choiceIndex} className="grid grid-cols-[minmax(0,1fr)_160px_auto] items-start gap-3 rounded-lg border border-[var(--border-color)] p-3">
+              <div key={choice._id || choiceIndex} className="grid grid-cols-1 items-start gap-3 rounded-lg border border-[var(--border-color)] p-3 sm:grid-cols-[minmax(0,1fr)_160px_auto]">
                 <div>
                   <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Choice name</label>
                   <input
@@ -111,7 +111,7 @@ function BespokeOptionsEditor({ value = [], onChange }) {
                 <button
                   type="button"
                   onClick={() => updateGroup(groupIndex, { choices: group.choices.filter((_, index) => index !== choiceIndex) })}
-                  className="mt-7 text-[var(--danger)]"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--danger)] sm:mt-7"
                   aria-label="Remove choice"
                 >
                   <Trash2 size={16} />
@@ -275,7 +275,7 @@ export default function FormModal({ isOpen, onClose, title, fields, initialData 
       return (
         <div className="space-y-4">
           {(formData[field.name] || []).map((variant, index) => (
-            <div key={index} className="relative rounded-xl border border-[var(--border-color)] bg-[var(--card-elevated)] p-4 space-y-4">
+            <div key={index} className="relative rounded border border-[var(--border-color)] bg-[var(--card-elevated)] p-4 space-y-4">
               <button type="button" onClick={() => {
                 const next = [...formData[field.name]];
                 next.splice(index, 1);
@@ -292,7 +292,7 @@ export default function FormModal({ isOpen, onClose, title, fields, initialData 
                   handleChange(field.name, next);
                 }} className="admin-input" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <div>
                   <label className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium mb-1.5 block">Current price *</label>
                   <input type="number" required value={variant.currentPrice || ""} onChange={(e) => {
@@ -320,7 +320,7 @@ export default function FormModal({ isOpen, onClose, title, fields, initialData 
               </div>
             </div>
           ))}
-          <button type="button" onClick={() => handleChange(field.name, [...(formData[field.name] || []), { color: "", images: [], currentPrice: "" }])} className="w-full py-3 rounded-xl border border-dashed border-[var(--primary)] text-[var(--primary)] flex items-center justify-center gap-2 text-sm hover:bg-[rgba(124,109,250,0.05)] transition-colors font-medium">
+          <button type="button" onClick={() => handleChange(field.name, [...(formData[field.name] || []), { color: "", images: [], currentPrice: "" }])} className="admin-add-row-button">
             <Plus size={16} /> Add variant
           </button>
         </div>
@@ -338,45 +338,60 @@ export default function FormModal({ isOpen, onClose, title, fields, initialData 
     );
   };
 
+  const visibleFields = fields.filter((field) => {
+    if (field.name === "customTailoringPrice") return !!formData.customTailoringEnabled;
+    if (field.name === "bespokeOptions") return !!formData.bespokeCollection && formData.bespokeCollection !== "none";
+    return true;
+  });
+  const groupedFields = visibleFields.reduce((groups, field) => {
+    const section = field.section || "";
+    const existing = groups.find((group) => group.section === section);
+    if (existing) existing.fields.push(field);
+    else groups.push({ section, fields: [field] });
+    return groups;
+  }, []);
+  const hasSections = groupedFields.some((group) => group.section);
+
+  const renderFormField = (field) => (
+    <div key={field.name} className={`admin-form-field ${["textarea", "variants", "addons", "bespokeOptions", "image", "tags"].includes(field.type) ? "admin-form-field-wide" : ""}`}>
+      <label className="admin-form-label">
+        {field.label} {field.required && <span className="admin-form-label-required">*</span>}
+      </label>
+      {renderField(field)}
+    </div>
+  );
+
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+        <div className="admin-modal-backdrop">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="admin-modal-scrim absolute inset-0" onClick={onClose} />
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="relative flex max-h-[90vh] w-full max-w-2xl mx-4 flex-col overflow-hidden rounded-2xl shadow-2xl bg-[var(--card-bg)] border border-[var(--border-color)]"
+            className="admin-modal"
           >
-            <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--border-color)]">
-              <h2 className="text-lg font-semibold text-white">{title}</h2>
-              <button onClick={onClose} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-[rgba(255,255,255,0.08)] transition-colors">
+            <div className="admin-modal-header">
+              <h2>{title}</h2>
+              <button onClick={onClose} className="admin-modal-close" aria-label="Close dialog">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 custom-scrollbar">
-              <form id="admin-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
-                {fields.filter(f => {
-                  if (f.name === "customTailoringPrice") {
-                    return !!formData.customTailoringEnabled;
-                  }
-                  if (f.name === "bespokeOptions") return !!formData.bespokeCollection && formData.bespokeCollection !== "none";
-                  return true;
-                }).map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    <label className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium mb-1.5">
-                      {field.label} {field.required && <span className="text-[var(--danger)]">*</span>}
-                    </label>
-                    {renderField(field)}
-                  </div>
-                ))}
-                {error && <p className="text-sm text-[var(--danger)] bg-[rgba(239,68,68,0.1)] p-3 rounded-lg border border-[rgba(239,68,68,0.2)]">{error}</p>}
+            <div className="admin-modal-body custom-scrollbar">
+              <form id="admin-form" onSubmit={handleSubmit} className={hasSections ? "admin-form-sections" : "admin-form-grid"}>
+                {hasSections ? groupedFields.map((group) => (
+                  <section key={group.section} className="admin-form-section">
+                    {group.section && <h3 className="admin-form-section-title">{group.section}</h3>}
+                    <div className="admin-form-grid">{group.fields.map(renderFormField)}</div>
+                  </section>
+                )) : visibleFields.map(renderFormField)}
+                {error && <p className="admin-form-error">{error}</p>}
               </form>
             </div>
 
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[var(--border-color)] bg-[rgba(0,0,0,0.15)]">
+            <div className="admin-modal-footer">
               <button type="button" onClick={onClose} className="admin-btn-ghost">Cancel</button>
               <button type="submit" form="admin-form" disabled={isSubmitting} className="admin-btn-primary min-w-[128px]">
                 {isSubmitting ? "Saving..." : initialData?._id ? "Save changes" : "Create"}

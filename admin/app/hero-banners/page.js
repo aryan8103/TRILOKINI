@@ -33,13 +33,11 @@ export default function HeroBannersPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this banner?")) {
-      try {
-        await deleteHeroBanner(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteHeroBanner(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

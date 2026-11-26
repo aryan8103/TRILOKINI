@@ -52,13 +52,11 @@ export default function CollectionImagesPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this collection image?")) {
-      try {
-        await deleteCollectionImage(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteCollectionImage(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

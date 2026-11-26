@@ -31,13 +31,11 @@ export default function CelebritiesPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this celebrity?")) {
-      try {
-        await deleteCelebrity(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteCelebrity(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

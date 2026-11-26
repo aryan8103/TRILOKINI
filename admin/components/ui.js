@@ -19,13 +19,13 @@ export function Pill({ children, tone = "info" }) {
 
 export function PageToolbar({ title, description, children, action }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold text-white">{title}</h1>
-        {description && <p className="text-sm text-[var(--text-muted)] mt-0.5">{description}</p>}
+        <h1 className="admin-page-title">{title}</h1>
+        {description && <p className="admin-page-description">{description}</p>}
       </div>
       {(children || action) && (
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="admin-page-actions flex items-center gap-3 w-full sm:w-auto">
           {children || action}
         </div>
       )}

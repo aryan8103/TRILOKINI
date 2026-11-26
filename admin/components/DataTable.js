@@ -5,6 +5,8 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [draggedItemIndex, setDraggedItemIndex] = useState(null);
+  const [deleteCandidate, setDeleteCandidate] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const itemsPerPage = 10;
 
   // Filter data based on search term
@@ -37,12 +39,24 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
     setDraggedItemIndex(null);
   };
 
+  const handleConfirmedDelete = async () => {
+    if (!deleteCandidate || !onDelete) return;
+    setIsDeleting(true);
+    try {
+      await onDelete(deleteCandidate._id);
+      setDeleteCandidate(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
-    <div className="rounded-2xl overflow-hidden bg-[var(--card-bg)] border border-[var(--border-color)] flex flex-col">
+    <>
+    <div className="admin-table-shell flex flex-col">
       {/* Toolbar */}
-      <div className="px-5 py-4 border-b border-[var(--border-color)] flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="relative w-full sm:w-64">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-muted)]">
+      <div className="admin-table-toolbar">
+        <div className="relative w-full sm:w-[280px]">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--text-muted)]">
             <Search size={18} />
           </div>
           <input
@@ -58,33 +72,33 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
           {searchTerm && (
             <button
               onClick={() => setSearchTerm("")}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--text-muted)] hover:text-white"
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--text-muted)] hover:text-[var(--foreground)]"
             >
               <X size={16} />
             </button>
           )}
         </div>
-        <div className="text-sm text-[var(--text-muted)]">
+        <div>
           Showing {paginatedData.length} of {filteredData.length} entries
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-[rgba(0,0,0,0.25)]">
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
             <tr>
-              {!!onReorder && <th className="px-5 py-3.5 border-b border-[var(--border-color)] w-10"></th>}
+              {!!onReorder && <th               className="w-10"></th>}
               {columns.map((col, index) => (
                 <th
                   key={index}
-                  className="px-5 py-3.5 text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold border-b border-[var(--border-color)]"
+                  className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold border-b border-[var(--border-color)]"
                 >
                   {col.label}
                 </th>
               ))}
               {(onEdit || onDelete) && (
-                <th className="px-5 py-3.5 text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold text-right border-b border-[var(--border-color)]">
+                <th className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold text-right border-b border-[var(--border-color)]">
                   Actions
                 </th>
               )}
@@ -95,7 +109,7 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
               paginatedData.map((row, rowIndex) => (
                 <tr
                   key={row._id || rowIndex}
-                  className="hover:bg-[rgba(255,255,255,0.025)] border-b border-[#1e2640] transition-colors"
+                  className="transition-colors"
                   style={{
                     cursor: onReorder ? 'grab' : 'default',
                     opacity: draggedItemIndex === rowIndex ? 0.5 : 1
@@ -106,12 +120,12 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
                   onDrop={(e) => handleDrop(e, rowIndex)}
                 >
                   {!!onReorder && (
-                    <td className="px-5 py-3.5 text-center align-middle text-[var(--text-muted)]">
+                    <td className="text-center align-middle text-[var(--text-muted)]">
                       <GripHorizontal size={16} className="cursor-grab opacity-50 hover:opacity-100 mx-auto" />
                     </td>
                   )}
                   {columns.map((col, colIndex) => (
-                    <td key={colIndex} className="px-5 py-3.5 text-sm text-[#e2e8f0] align-middle">
+                    <td key={colIndex} className="text-sm align-middle">
                       {col.render ? col.render(row[col.key], row) : (
                         col.key === toggleField && onToggle ? (
                            row[col.key] ? "Yes" : "No"
@@ -125,25 +139,23 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
                   ))}
                   {(onEdit || onDelete) && (
                     <td className="px-5 py-3.5 text-right align-middle">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1">
                         {onEdit && (
                           <button
                             onClick={() => onEdit(row)}
-                            className="p-1.5 rounded-lg bg-[rgba(124,109,250,0.12)] hover:bg-[var(--primary)] text-[var(--primary)] hover:text-white transition-colors"
+                            className="admin-row-action admin-row-action-edit"
                             title="Edit"
+                            aria-label="Edit"
                           >
                             <Pencil size={16} />
                           </button>
                         )}
                         {onDelete && (
                           <button
-                            onClick={() => {
-                              if (window.confirm("Are you sure you want to delete this item?")) {
-                                onDelete(row._id);
-                              }
-                            }}
-                            className="p-1.5 rounded-lg bg-[rgba(239,68,68,0.1)] hover:bg-[var(--danger)] text-[var(--danger)] hover:text-white transition-colors"
+                            onClick={() => setDeleteCandidate(row)}
+                            className="admin-row-action admin-row-action-delete"
                             title="Delete"
+                            aria-label="Delete"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -173,15 +185,16 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="px-5 py-3.5 border-t border-[var(--border-color)] flex items-center justify-between">
+        <div className="admin-pagination">
           <div className="text-sm text-[var(--text-muted)]">
             Showing page {currentPage} of {totalPages}
           </div>
-          <div className="flex gap-2">
+          <div className="admin-pagination-controls">
             <button
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-sm bg-transparent border border-[var(--border-color)] text-[var(--text-muted)] disabled:opacity-50 hover:bg-[rgba(255,255,255,0.05)] transition-colors"
+              className="admin-page-button"
+              aria-label="Previous page"
             >
               <ChevronLeft size={16} />
             </button>
@@ -191,11 +204,12 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
                 <button
                   key={i}
                   onClick={() => setCurrentPage(i + 1)}
-                  className={`w-8 h-8 rounded-lg text-sm transition-colors ${
+                  className={`admin-page-button ${
                     currentPage === i + 1 
-                    ? 'bg-[var(--primary)] text-white' 
-                    : 'bg-transparent border border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[rgba(255,255,255,0.05)]'
+                    ? 'admin-page-button-active'
+                    : ''
                   }`}
+                  aria-current={currentPage === i + 1 ? "page" : undefined}
                 >
                   {i + 1}
                 </button>
@@ -205,7 +219,8 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
             <button
               onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-sm bg-transparent border border-[var(--border-color)] text-[var(--text-muted)] disabled:opacity-50 hover:bg-[rgba(255,255,255,0.05)] transition-colors"
+              className="admin-page-button"
+              aria-label="Next page"
             >
               <ChevronRight size={16} />
             </button>
@@ -213,5 +228,24 @@ export default function DataTable({ columns, data, onEdit, onDelete, onToggle, t
         </div>
       )}
     </div>
+    {deleteCandidate && (
+      <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isDeleting) setDeleteCandidate(null);
+      }}>
+        <div className="admin-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
+          <div className="border-b border-[var(--border-color)] px-5 py-4">
+            <h2 id="delete-dialog-title" className="text-[16px] font-semibold text-[var(--foreground)]">Delete item?</h2>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">This action cannot be undone.</p>
+          </div>
+          <div className="flex justify-end gap-2 px-5 py-4">
+            <button type="button" className="admin-btn-ghost" disabled={isDeleting} onClick={() => setDeleteCandidate(null)}>Cancel</button>
+            <button type="button" className="admin-btn-danger" disabled={isDeleting} onClick={handleConfirmedDelete}>
+              {isDeleting ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

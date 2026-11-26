@@ -9,8 +9,14 @@ const { connectRedis } = require('./config/redis');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const corsOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001']
+  origin: corsOrigins,
+  credentials: true,
 }));
 app.use(express.json());
 

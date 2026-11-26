@@ -21,9 +21,7 @@ export default function CategoriesPage() {
   const handleOpenModal = (category = null) => { setEditingCategory(category); setIsModalOpen(true); };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this category?")) {
-      try { await deleteCategory(id); fetchData(); } catch (error) { console.error(error); }
-    }
+    try { await deleteCategory(id); fetchData(); } catch (error) { console.error(error); }
   };
 
   const handleSubmit = async (data) => {

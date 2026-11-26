@@ -30,13 +30,11 @@ export default function CollectionsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this collection and its images?")) {
-      try {
-        await deleteCollection(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteCollection(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

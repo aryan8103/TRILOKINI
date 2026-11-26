@@ -31,13 +31,11 @@ export default function FavouritesPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this favourite item?")) {
-      try {
-        await deleteFavourite(id);
-        fetchData();
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      await deleteFavourite(id);
+      fetchData();
+    } catch (error) {
+      console.error(error);
     }
   };
 

@@ -57,9 +57,7 @@ export default function ProductsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this product?")) {
-      try { await deleteProduct(id); fetchData(); } catch (error) { console.error(error); }
-    }
+    try { await deleteProduct(id); fetchData(); } catch (error) { console.error(error); }
   };
 
   const handleSubmit = async (data) => {
@@ -94,7 +92,7 @@ export default function ProductsPage() {
         return img ? <img src={resolveImage(img)} alt="" className="h-12 w-12 rounded-lg object-cover object-top" /> : <EmptyThumb />;
       },
     },
-    { key: "title", label: "Title", render: (val, row) => <div><p className="font-medium text-white">{val}</p><p className="text-xs" style={{ color: "var(--text-muted)" }}>{row.category?.title}</p></div> },
+    { key: "title", label: "Title", render: (val, row) => <div><p className="font-medium">{val}</p><p className="text-xs text-[var(--text-muted)]">{row.category?.title}</p></div> },
     { key: "designerName", label: "Designer", render: (val) => val || "—" },
     { key: "bespokeCollection", label: "Bespoke collection", render: (val) => bespokeCollections.find((collection) => collection._id === (val?._id || val))?.title || "—" },
     { key: "currentPrice", label: "Price", render: (val) => `₹${val?.toLocaleString("en-IN")}` },
@@ -103,27 +101,27 @@ export default function ProductsPage() {
   ];
 
   const formFields = [
-    { name: "category", label: "Category", type: "select", options: categories.map((c) => ({ label: c.title, value: c._id })), required: true },
-    { name: "bespokeCollection", label: "Bespoke collection", type: "select", options: [{ label: "Not a bespoke product", value: "none" }, ...bespokeCollections.map((c) => ({ label: c.title, value: c._id }))] },
-    { name: "bespokeOptions", label: "Bespoke customization choices", type: "bespokeOptions" },
-    { name: "title", label: "Title", type: "text", required: true },
-    { name: "imageUrl", label: "Primary image", type: "image", aspectRatio: 336 / 505 },
-    { name: "subtitle", label: "Subtitle", type: "text" },
-    { name: "designerName", label: "Designer name", type: "text" },
-    { name: "productCode", label: "Product code", type: "text" },
-    { name: "description", label: "Description", type: "textarea" },
-    { name: "shippingInfo", label: "Shipping information", type: "textarea" },
-    { name: "disclaimer", label: "Disclaimer", type: "textarea" },
-    { name: "supplierInfo", label: "Supplier information", type: "textarea" },
-    { name: "tags", label: "Tags", type: "tags", placeholder: "trending, new" },
-    { name: "variants", label: "Color variants & pricing", type: "variants" },
-    { name: "sizes", label: "Sizes", type: "text", placeholder: "XS, S, M, L, XL" },
-    { name: "bottomSizes", label: "Bottom sizes", type: "text" },
-    { name: "addons", label: "Add-ons", type: "addons" },
-    { name: "customTailoringEnabled", label: "Custom tailoring enabled", type: "toggle" },
-    { name: "customTailoringPrice", label: "Custom tailoring price (₹)", type: "number" },
-    { name: "showInHomePage", label: "Show on homepage", type: "toggle" },
-    { name: "homePageOrder", label: "Homepage order", type: "number" },
+    { name: "category", label: "Category", type: "select", options: categories.map((c) => ({ label: c.title, value: c._id })), required: true, section: "Product information" },
+    { name: "bespokeCollection", label: "Bespoke collection", type: "select", options: [{ label: "Not a bespoke product", value: "none" }, ...bespokeCollections.map((c) => ({ label: c.title, value: c._id }))], section: "Product information" },
+    { name: "bespokeOptions", label: "Bespoke customization choices", type: "bespokeOptions", section: "Product information" },
+    { name: "title", label: "Title", type: "text", required: true, section: "Product information" },
+    { name: "imageUrl", label: "Primary image", type: "image", aspectRatio: 336 / 505, section: "Product media" },
+    { name: "subtitle", label: "Subtitle", type: "text", section: "Product information" },
+    { name: "designerName", label: "Designer name", type: "text", section: "Product information" },
+    { name: "productCode", label: "Product code", type: "text", section: "Product information" },
+    { name: "description", label: "Description", type: "textarea", section: "Product information" },
+    { name: "shippingInfo", label: "Shipping information", type: "textarea", section: "Product information" },
+    { name: "disclaimer", label: "Disclaimer", type: "textarea", section: "Product information" },
+    { name: "supplierInfo", label: "Supplier information", type: "textarea", section: "Product information" },
+    { name: "tags", label: "Tags", type: "tags", placeholder: "trending, new", section: "Product information" },
+    { name: "variants", label: "Color variants & pricing", type: "variants", section: "Pricing" },
+    { name: "sizes", label: "Sizes", type: "text", placeholder: "XS, S, M, L, XL", section: "Variants & inventory" },
+    { name: "bottomSizes", label: "Bottom sizes", type: "text", section: "Variants & inventory" },
+    { name: "addons", label: "Add-ons", type: "addons", section: "Variants & inventory" },
+    { name: "customTailoringEnabled", label: "Custom tailoring enabled", type: "toggle", section: "Pricing" },
+    { name: "customTailoringPrice", label: "Custom tailoring price (₹)", type: "number", section: "Pricing" },
+    { name: "showInHomePage", label: "Show on homepage", type: "toggle", section: "Variants & inventory" },
+    { name: "homePageOrder", label: "Homepage order", type: "number", section: "Variants & inventory" },
   ];
 
   return (

@@ -28,7 +28,6 @@ export default function GiftCardsPage() {
   }, []);
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this gift card?")) return;
     try {
       await deleteGiftCard(id);
       fetchData();

@@ -33,7 +33,6 @@ export default function BespokeCollectionsPage() {
   }, []);
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this bespoke collection? Assigned products will be unlinked.")) return;
     try {
       await deleteBespokeCollection(id);
       fetchData();
